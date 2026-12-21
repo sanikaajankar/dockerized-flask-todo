@@ -1,22 +1,23 @@
-# Dockerized Flask To-Do List Application
+# Dockerized Flask & PostgreSQL To-Do Application
 
-A containerized Python Flask and SQLite to-do list application configured with a multi-layer `Dockerfile` and `.dockerignore`, running on port `5000`.
+A full-stack containerized to-do list API built with Python, Flask, SQLAlchemy, and PostgreSQL (`psycopg2`), orchestrated via Docker Compose with environment-based database configuration.
 
-## Project Structure
-- `Dockerfile` — Lightweight `python:3.11-slim` image with layer caching, non-root user execution, and `EXPOSE 5000`.
-- `.dockerignore` — Excludes `.git`, `__pycache__`, virtual environments, and local `.db` files from the Docker build context.
-- `app.py` — Flask to-do REST API bound to `0.0.0.0:5000`.
-- `requirements.txt` — Python dependencies (`Flask`, `Flask-SQLAlchemy`).
+## Architecture & Files
+- `docker-compose.yml` — Orchestrates the `web` (Flask) and `db` (`postgres:15-alpine`) services with a healthcheck and named volume (`postgres_data`).
+- `Dockerfile` — Lightweight `python:3.11-slim` container exposing port `5000`.
+- `app.py` — Reads `DATABASE_URL` from environment variables and provides `/api/tasks` endpoints.
+- `requirements.txt` — Includes `Flask`, `Flask-SQLAlchemy`, and `psycopg2-binary`.
+- `.env.example` — Template for PostgreSQL and `DATABASE_URL` environment variables.
 
-## Build and Run with Docker
-1. **Build the Docker image:**
+## Run Full Stack with Docker Compose
+1. Copy environment variables:
    ```bash
-   docker build -t flask-todo-app .
+   cp .env.example .env
    ```
-2. **Run the container exposing port 5000:**
+2. Build and start both containers:
    ```bash
-   docker run -d -p 5000:5000 --name todo-container flask-todo-app
+   docker-compose up --build -d
    ```
-3. **Verify the running application:**
+3. Verify the running stack:
    - Health check: `http://localhost:5000/`
    - Tasks API: `http://localhost:5000/api/tasks`
